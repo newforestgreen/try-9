@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Thijs — Projects</title>
+  <meta name="description" content="Landing page met projecten uit JSON + highlight rotatie." />
+  <style>
+    :root{
+      --bg:#f6f6f4; --fg:#111; --muted:#6b6b6b; --line:rgba(0,0,0,.12);
+      --card:#fff; --shadow: 0 18px 60px rgba(0,0,0,.08);
+      --radius:18px; --pad:18px; --max:1200px; --focus: 0 0 0 3px rgba(0,0,0,.18);
+    }
+    *{box-sizing:border-box}
+    body{margin:0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      background:var(--bg); color:var(--fg); letter-spacing:.01em;}
+    a{color:inherit; text-decoration:none}
+    a:focus-visible{outline:none; box-shadow: var(--focus); border-radius:10px}
+    .wrap{max-width:var(--max); margin:0 auto; padding:36px 18px 60px;}
+    header{display:flex; align-items:flex-end; justify-content:space-between; gap:18px;
+      padding-bottom:18px; border-bottom:1px solid var(--line); position:sticky; top:0;
+      background:linear-gradient(to bottom, rgba(246,246,244,.95), rgba(246,246,244,.86));
+      backdrop-filter: blur(10px); z-index:10;}
+    .brand{display:flex; flex-direction:column; gap:6px; min-width:220px;}
+    .brand h1{font-size:18px; font-weight:600; margin:0; line-height:1.1; text-transform:uppercase; letter-spacing:.12em;}
+    .brand p{margin:0; font-size:13px; color:var(--muted);}
+    nav{display:flex; gap:14px; align-items:center; flex-wrap:wrap; justify-content:flex-end;}
+    nav a{font-size:13px; color:var(--muted); padding:8px 10px; border-radius:999px; border:1px solid transparent;}
+    nav a:hover{color:var(--fg); border-color:var(--line); background:rgba(255,255,255,.55);}
+    .topbar{display:flex; align-items:center; justify-content:space-between; gap:14px; padding:22px 0 16px;}
+    .topbar h2{margin:0; font-size:14px; font-weight:600; text-transform:uppercase; letter-spacing:.14em; color:var(--muted);}
+    .controls{display:flex; gap:10px; align-items:center; flex-wrap:wrap;}
+    .btn{font-size:12px; padding:10px 12px; border-radius:999px; border:1px solid var(--line);
+      background:rgba(255,255,255,.7); color:var(--fg); cursor:pointer; user-select:none;}
+    .btn:hover{background:#fff}
+    .btn[aria-pressed="true"]{background:#111; color:#fff; border-color:#111}
+    .hint{font-size:12px; color:var(--muted);}
+    .grid{display:grid; grid-template-columns: repeat(12, 1fr); gap:14px;}
+    .card{grid-column: span 6; background:var(--card); border:1px solid var(--line);
+      border-radius:var(--radius); overflow:hidden; position:relative;
+      transition: transform .35s ease, box-shadow .35s ease, border-color .35s ease;
+      min-height:220px;}
+    @media (max-width: 860px){ .card{grid-column: span 12;} header{position:relative} }
+    .thumb{width:100%; aspect-ratio:16/10;
+      background: radial-gradient(1200px 400px at 30% 30%, rgba(0,0,0,.08), transparent 60%),
+                  linear-gradient(140deg, rgba(0,0,0,.06), rgba(0,0,0,.02));
+      border-bottom:1px solid var(--line); position:relative;}
+    .thumb img{width:100%; height:100%; object-fit:cover; display:block; filter:saturate(.95) contrast(1.02);}
+    .meta{padding:var(--pad); display:flex; flex-direction:column; gap:8px;}
+    .titleRow{display:flex; align-items:flex-start; justify-content:space-between; gap:14px;}
+    .title{font-size:16px; font-weight:600; margin:0; line-height:1.2;}
+    .year{font-size:12px; color:var(--muted); white-space:nowrap; margin-top:2px;}
+    .tags{display:flex; gap:8px; flex-wrap:wrap;}
+    .tag{font-size:12px; color:var(--muted); border:1px solid var(--line);
+      border-radius:999px; padding:6px 10px; background:rgba(246,246,244,.7);}
+    .desc{margin:0; font-size:13px; color:var(--muted); line-height:1.5; max-width:62ch;}
+    .card:hover{transform: translateY(-2px); box-shadow: 0 10px 40px rgba(0,0,0,.08); border-color: rgba(0,0,0,.18);}
+    .card.is-highlight{box-shadow:var(--shadow); border-color: rgba(0,0,0,.35); transform: translateY(-3px);}
+    .card.is-highlight::after{content:""; position:absolute; inset:0; pointer-events:none; border-radius:var(--radius);
+      box-shadow: inset 0 0 0 2px rgba(0,0,0,.10);}
+    .badge{position:absolute; top:14px; left:14px; font-size:12px; padding:8px 10px; border-radius:999px;
+      border:1px solid rgba(0,0,0,.15); background:rgba(255,255,255,.82); backdrop-filter: blur(10px);
+      color:var(--fg); display:none;}
+    .card.is-highlight .badge{display:inline-flex; align-items:center; gap:8px;}
+    .dot{width:8px; height:8px; border-radius:999px; background:#111; display:inline-block; animation:pulse 1.2s ease-in-out infinite;}
+    @keyframes pulse{0%,100%{transform:scale(1); opacity:.7}50%{transform:scale(1.35); opacity:1}}
+    @media (prefers-reduced-motion: reduce){ *{animation:none !important; transition:none !important} }
+    .error{padding:14px; border:1px solid rgba(0,0,0,.2); border-radius:14px; background:#fff; color:var(--muted);}
+    footer{margin-top:32px; padding-top:18px; border-top:1px solid var(--line);
+      display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; color:var(--muted); font-size:12px;}
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <h1>THIJS</h1>
+        <p>Kunst / ritueel / spel — selectie projecten</p>
+      </div>
+      <nav aria-label="Hoofdnavigatie">
+        <a href="#projects">Projects</a>
+        <a href="#about">About</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </header>
+
+    <div class="topbar" id="projects">
+      <h2>Selected works</h2>
+      <div class="controls">
+        <button class="btn" id="toggleAutoplay" aria-pressed="true" type="button">Autoplay: ON</button>
+        <button class="btn" id="prev" type="button">Prev</button>
+        <button class="btn" id="next" type="button">Next</button>
+        <span class="hint">Highlight wisselt elke 15s</span>
+      </div>
+    </div>
+
+    <main class="grid" id="grid" aria-live="polite"></main>
+
+    <section id="about" style="margin-top:34px;">
+      <h2 style="font-size:14px; text-transform:uppercase; letter-spacing:.14em; color:var(--muted); margin:0 0 10px;">About</h2>
+      <p style="margin:0; max-width:70ch; color:var(--muted); line-height:1.7; font-size:13px;">
+        Korte bio/statement. Houd dit compact.
+      </p>
+    </section>
+
+    <section id="contact" style="margin-top:22px;">
+      <h2 style="font-size:14px; text-transform:uppercase; letter-spacing:.14em; color:var(--muted); margin:0 0 10px;">Contact</h2>
+      <p style="margin:0; color:var(--muted); font-size:13px;">
+        <a href="mailto:hello@example.com">hello@example.com</a> ·
+        <a href="#" rel="me">Instagram</a>
+      </p>
+    </section>
+
+    <footer>
+      <span>© <span id="yearNow"></span> Thijs</span>
+      <span>Amsterdam · Goa</span>
+    </footer>
+  </div>
+
+  <script>
+    /**
+     * Verwacht bestand: /data/projects.json
+     * JSON schema:
+     * [
+     *  {
+     *    "slug": "magic-circle",
+     *    "title": "Magic Circle",
+     *    "year": "2024",
+     *    "tags": ["installation","play"],
+     *    "desc": "Korte omschrijving",
+     *    "cover": "assets/magic-circle.jpg"
+     *  }
+     * ]
+     */
+    const JSON_URL = "data/projects.json";
+
+    const grid = document.getElementById("grid");
+    document.getElementById("yearNow").textContent = new Date().getFullYear();
+
+    let current = 0;
+    let autoplay = true;
+    const INTERVAL_MS = 15000;
+    let timer = null;
+
+    function escapeHtml(str){
+      return String(str)
+        .replaceAll("&","&amp;")
+        .replaceAll("<","&lt;")
+        .replaceAll(">","&gt;")
+        .replaceAll('"',"&quot;")
+        .replaceAll("'","&#039;");
+    }
+
+    function cardTemplate(p, index){
+      const article = document.createElement("article");
+      article.className = "card";
+      article.dataset.index = index;
+
+      const href = p.url || (p.slug ? `project.html?slug=${encodeURIComponent(p.slug)}` : "#");
+      const hasImage = Boolean(p.cover);
+
+      article.innerHTML = `
+        <a href="${href}" aria-label="Open project: ${escapeHtml(p.title)}">
+          <div class="thumb">
+            <span class="badge"><span class="dot"></span> Highlight</span>
+            ${hasImage ? `<img src="${escapeHtml(p.cover)}" alt="${escapeHtml(p.title)}">` : ``}
+          </div>
+          <div class="meta">
+            <div class="titleRow">
+              <h3 class="title">${escapeHtml(p.title || "Untitled")}</h3>
+              <div class="year">${escapeHtml(p.year || "")}</div>
+            </div>
+            <div class="tags">
+              ${(p.tags || []).map(t => `<span class="tag">${escapeHtml(t)}</span>`).join("")}
+            </div>
+            <p class="desc">${escapeHtml(p.desc || "")}</p>
+          </div>
+        </a>
+      `;
+      return article;
+    }
+
+    function cards(){ return Array.from(document.querySelectorAll(".card")); }
+
+    function setHighlight(i){
+      const all = cards();
+      all.forEach(c => c.classList.remove("is-highlight"));
+      const el = all[i];
+      if(!el) return;
+      el.classList.add("is-highlight");
+      current = i;
+
+      const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if(!prefersReduced){
+        el.scrollIntoView({behavior:"smooth", block:"nearest", inline:"nearest"});
+      }
+    }
+
+    function next(){
+      const n = cards().length;
+      if(!n) return;
+      setHighlight((current + 1) % n);
+    }
+    function prev(){
+      const n = cards().length;
+      if(!n) return;
+      setHighlight((current - 1 + n) % n);
+    }
+
+    function start(){
+      stop();
+      timer = setInterval(() => { if(autoplay) next(); }, INTERVAL_MS);
+    }
+    function stop(){ if(timer) clearInterval(timer); timer = null; }
+
+    const btnToggle = document.getElementById("toggleAutoplay");
+    document.getElementById("next").addEventListener("click", next);
+    document.getElementById("prev").addEventListener("click", prev);
+    btnToggle.addEventListener("click", () => {
+      autoplay = !autoplay;
+      btnToggle.setAttribute("aria-pressed", String(autoplay));
+      btnToggle.textContent = `Autoplay: ${autoplay ? "ON" : "OFF"}`;
+      if(autoplay) start();
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if(e.key === "ArrowRight") next();
+      if(e.key === "ArrowLeft") prev();
+      if(e.key === " ") { e.preventDefault(); btnToggle.click(); }
+    });
+
+    function renderProjects(list){
+      grid.innerHTML = "";
+      list.forEach((p,i) => grid.appendChild(cardTemplate(p,i)));
+      setHighlight(0);
+      start();
+    }
+
+    function showError(msg){
+      grid.innerHTML = `<div class="error" style="grid-column: span 12;">${escapeHtml(msg)}</div>`;
+      stop();
+    }
+
+    async function loadProjects(){
+      try{
+        const res = await fetch(JSON_URL, { cache: "no-store" });
+        if(!res.ok) throw new Error(`Kan JSON niet laden (${res.status})`);
+        const data = await res.json();
+        if(!Array.isArray(data)) throw new Error("JSON moet een array zijn.");
+        const firstTen = data.slice(0,10);
+        renderProjects(firstTen);
+      }catch(err){
+        showError(`Fout bij laden van projecten: ${err.message}. Controleer of ${JSON_URL} bestaat en dat je via GitHub Pages / een webserver draait.`);
+      }
+    }
+
+    loadProjects();
+  </script>
+</body>
+</html>
